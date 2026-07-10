@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Expense Report - {{ user.username }}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 1.5cm 1.8cm;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.5;
+    }
+
+    /* ── Header Banner ── */
+    .header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .app-name {
+      font-size: 20pt;
+      font-weight: bold;
+      color: #10b981;
+    }
+
+    .app-sub {
+      font-size: 9pt;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .header-meta {
+      font-size: 8.5pt;
+      color: #cbd5e1;
+      margin-top: 10px;
+      border-top: 1px solid #1e3a5f;
+      padding-top: 10px;
+    }
+
+    .header-meta span {
+      margin-right: 24px;
+    }
+
+    /* ── Section Title ── */
+    .section-title {
+      font-size: 12pt;
+      font-weight: bold;
+      color: #0f172a;
+      border-left: 4px solid #10b981;
+      padding-left: 10px;
+      margin: 18px 0 10px 0;
+    }
+
+    /* ── Summary Cards ── */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+    }
+
+    .summary-table td {
+      width: 33.33%;
+      padding: 0 6px;
+      vertical-align: top;
+    }
+
+    .summary-card {
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .card-blue  { background: #1d4ed8; color: #fff; }
+    .card-red   { background: #dc2626; color: #fff; }
+    .card-green { background: #059669; color: #fff; }
+
+    .card-label {
+      font-size: 7.5pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.85;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 16pt;
+      font-weight: bold;
+      display: block;
+    }
+
+    /* ── Progress Bar ── */
+    .progress-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .progress-label {
+      font-size: 8.5pt;
+      color: #475569;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .progress-track {
+      background: #e2e8f0;
+      border-radius: 100px;
+      height: 12px;
+      width: 100%;
+    }
+
+    .progress-fill-green  { background: #10b981; height: 12px; border-radius: 100px; }
+    .progress-fill-orange { background: #f59e0b; height: 12px; border-radius: 100px; }
+    .progress-fill-red    { background: #ef4444; height: 12px; border-radius: 100px; }
+
+    /* ── Tables ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 9pt;
+    }
+
+    .data-table thead tr {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .data-table thead th {
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .data-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .data-table tbody tr:nth-child(odd)  { background: #ffffff; }
+
+    .data-table tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #334155;
+    }
+
+    .data-table tfoot td {
+      padding: 10px 12px;
+      font-weight: bold;
+      background: #f1f5f9;
+      border-top: 2px solid #0f172a;
+      color: #0f172a;
+    }
+
+    .amount-col { color: #dc2626; font-weight: bold; }
+    .green-text { color: #059669; font-weight: bold; }
+    .red-text   { color: #dc2626; font-weight: bold; }
+
+    /* ── Budget Cards in table ── */
+    .badge-ok       { color: #059669; font-weight: bold; }
+    .badge-warn     { color: #d97706; font-weight: bold; }
+    .badge-exceeded { color: #dc2626; font-weight: bold; }
+
+    /* ── Footer ── */
+    .report-footer {
+      margin-top: 24px;
+      border-top: 2px solid #0f172a;
+      padding-top: 12px;
+      text-align: center;
+      font-size: 8pt;
+      color: #64748b;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="header-top">
+      <span class="app-name">💰 Student Expense Manager</span><br>
+      <span class="app-sub">Financial Report — All data is user-specific and confidential</span>
+    </div>
+    <div class="header-meta">
+      <span><strong>Name:</strong> {{ user.username }}</span>
+      <span><strong>Email:</strong> {{ user.email }}</span>
+      <span><strong>Generated:</strong> {{ generated_at }}</span>
+    </div>
+  </div>
+
+  <!-- ── Financial Summary Cards ── -->
+  <div class="section-title">Financial Summary</div>
+  <table class="summary-table">
+    <tr>
+      <td>
+        <div class="summary-card card-blue">
+          <span class="card-label">Total Budget</span>
+          <span class="card-value">${{ total_budget|floatformat:2 }}</span>
+        </div>
+      </td>
+      <td>
+        <div class="summary-card card-red">
+          <span class="card-label">Total Expenses</span>
+          <span class="card-value">${{ total_expenses|floatformat:2 }}</span>
+        </div>
+      </td>
+      <td>
+        <div class="summary-card card-green">
+          <span class="card-label">Remaining Balance</span>
+          <span class="card-value">${{ remaining|floatformat:2 }}</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <!-- ── Overall Progress ── -->
+  <div class="progress-section">
+    <div class="progress-label">
+      Overall Spending: {{ spending_pct }}% of total budget used
+    </div>
+    <div class="progress-track">
+      {% if spending_pct >= 90 %}
+        <div class="progress-fill-red" style="width:{% if spending_pct > 100 %}100{% else %}{{ spending_pct }}{% endif %}%;"></div>
+      {% elif spending_pct >= 60 %}
+        <div class="progress-fill-orange" style="width:{{ spending_pct }}%;"></div>
+      {% else %}
+        <div class="progress-fill-green" style="width:{{ spending_pct }}%;"></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Budget Details ── -->
+  <div class="section-title">Budget Details</div>
+  {% if budget_data %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Budget Title</th>
+        <th>Month</th>
+        <th>Total Limit</th>
+        <th>Spent</th>
+        <th>Remaining</th>
+        <th>Usage %</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in budget_data %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ item.obj.title }}</strong></td>
+        <td>{{ item.obj.month }}</td>
+        <td>${{ item.obj.total_amount|floatformat:2 }}</td>
+        <td class="amount-col">${{ item.spent|floatformat:2 }}</td>
+        <td {% if item.exceeded %}class="red-text"{% else %}class="green-text"{% endif %}>
+          ${{ item.remaining|floatformat:2 }}
+        </td>
+        <td>{{ item.percentage }}%</td>
+        <td>
+          {% if item.exceeded %}
+            <span class="badge-exceeded">EXCEEDED</span>
+          {% elif item.percentage >= 60 %}
+            <span class="badge-warn">HIGH</span>
+          {% else %}
+            <span class="badge-ok">HEALTHY</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#94a3b8;font-style:italic;margin-bottom:16px;">No budgets created yet.</p>
+  {% endif %}
+
+  <!-- ── Expense Details ── -->
+  <div class="section-title">Expense Transactions</div>
+  {% if expenses %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Budget</th>
+        <th>Date</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ e.title }}</strong></td>
+        <td class="amount-col">${{ e.amount|floatformat:2 }}</td>
+        <td>{{ e.get_category_display }}</td>
+        <td>{{ e.budget.title }}</td>
+        <td>{{ e.date }}</td>
+        <td style="color:#64748b;">{{ e.description|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">Grand Total</td>
+        <td class="amount-col">${{ total_expenses|floatformat:2 }}</td>
+        <td colspan="4"></td>
+      </tr>
+    </tfoot>
+  </table>
+  {% else %}
+  <p style="color:#94a3b8;font-style:italic;margin-bottom:16px;">No expenses recorded yet.</p>
+  {% endif %}
+
+  <!-- ── Footer ── -->
+  <div class="report-footer">
+    <strong>Student Expense Manager</strong> &bull;
+    Report generated on {{ generated_at }} &bull;
+    This document is auto-generated and for personal use only.
+  </div>
+
+</body>
+</html>

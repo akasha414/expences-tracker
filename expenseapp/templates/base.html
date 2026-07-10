@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Expense Manager{% endblock %}</title>
+  <meta name="description" content="Student Expense Manager - Track budgets and expenses smartly">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- Toast Messages -->
+{% if messages %}
+<div class="messages-container" id="messagesContainer">
+  {% for message in messages %}
+  <div class="toast toast-{{ message.tags }}{% if 'error' in message.tags %} toast-error{% elif 'success' in message.tags %} toast-success{% elif 'warning' in message.tags %} toast-warning{% else %} toast-info{% endif %}" id="toast-{{ forloop.counter }}">
+    <span>
+      {% if 'error' in message.tags %}❌{% elif 'success' in message.tags %}✅{% elif 'warning' in message.tags %}⚠️{% else %}ℹ️{% endif %}
+    </span>
+    <span>{{ message }}</span>
+    <button class="toast-close" onclick="closeToast('toast-{{ forloop.counter }}')">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Mobile Overlay -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-text">💰 Expense Manager</span>
+      <span class="logo-sub">Student Finance Tracker</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main Menu</span>
+      <a href="{% url 'dashboard' %}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="{% url 'budget' %}" class="nav-link {% if active_page == 'budget' %}active{% endif %}">
+        <span class="nav-icon">💼</span>
+        <span>Budgets</span>
+      </a>
+      <a href="{% url 'expense' %}" class="nav-link {% if active_page == 'expense' %}active{% endif %}">
+        <span class="nav-icon">💸</span>
+        <span>Expenses</span>
+      </a>
+
+      <span class="nav-section-label" style="margin-top:16px;">Reports</span>
+      <a href="{% url 'download_report' %}" class="nav-link">
+        <span class="nav-icon">📄</span>
+        <span>Download Report</span>
+      </a>
+
+      <span class="nav-section-label" style="margin-top:16px;">Account</span>
+      <a href="{% url 'logout' %}" class="nav-link nav-link-logout">
+        <span class="nav-icon">🚪</span>
+        <span>Logout</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+        <div class="user-info">
+          <span class="user-name">{{ request.user.username }}</span>
+          <span class="user-role">Student</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</span>
+      </div>
+      <div class="topbar-right">
+        <a href="{% url 'download_report' %}" class="btn btn-report btn-sm">
+          📄 Download Report
+        </a>
+        <div class="topbar-user">
+          <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+          <span class="topbar-user-name">{{ request.user.username }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  // Auto-dismiss toasts
+  setTimeout(() => {
+    document.querySelectorAll('.toast').forEach(t => {
+      t.style.animation = 'fadeOut 0.4s ease forwards';
+      setTimeout(() => t.remove(), 400);
+    });
+  }, 5000);
+
+  function closeToast(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.animation = 'fadeOut 0.3s ease forwards';
+      setTimeout(() => el.remove(), 300);
+    }
+  }
+
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const ol = document.getElementById('overlay');
+    sb.classList.toggle('open');
+    ol.classList.toggle('show');
+  }
+
+  // Animate progress bars on load
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+      const target = bar.getAttribute('data-width') || '0';
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = target + '%'; }, 200);
+    });
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

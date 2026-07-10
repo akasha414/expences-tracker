@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Expense Manager</title>
+  <meta name="description" content="Login to Student Expense Manager and take control of your finances">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Toast Messages -->
+{% if messages %}
+<div class="messages-container" id="messagesContainer">
+  {% for message in messages %}
+  <div class="toast {% if 'error' in message.tags %}toast-error{% elif 'success' in message.tags %}toast-success{% elif 'warning' in message.tags %}toast-warning{% else %}toast-info{% endif %}" id="toast-{{ forloop.counter }}">
+    <span>{% if 'error' in message.tags %}❌{% elif 'success' in message.tags %}✅{% elif 'warning' in message.tags %}⚠️{% else %}ℹ️{% endif %}</span>
+    <span>{{ message }}</span>
+    <button class="toast-close" onclick="closeToast('toast-{{ forloop.counter }}')">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-icon">💰</span>
+      <h1>Expense Manager</h1>
+      <p>Student Finance Tracker</p>
+    </div>
+
+    <h2 class="auth-title">Welcome Back 👋</h2>
+
+    <form method="POST" action="{% url 'login' %}" id="loginForm">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-control"
+          placeholder="Enter your username"
+          required
+          autocomplete="username"
+        >
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <button type="submit" class="btn btn-primary" id="loginBtn">
+          🔐 Login to Dashboard
+        </button>
+      </div>
+    </form>
+
+    <div class="auth-link">
+      Don't have an account? <a href="{% url 'register' %}">Create Account</a>
+    </div>
+
+    <div style="margin-top:24px;padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;text-align:center;">
+      <p style="font-size:0.78rem;color:#64748b;margin:0;">
+        🔒 Your data is private & secure
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  setTimeout(() => {
+    document.querySelectorAll('.toast').forEach(t => {
+      t.style.animation = 'fadeOut 0.4s ease forwards';
+      setTimeout(() => t.remove(), 400);
+    });
+  }, 5000);
+
+  function closeToast(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.animation = 'fadeOut 0.3s ease forwards';
+      setTimeout(() => el.remove(), 300);
+    }
+  }
+
+  // Button loading state
+  document.getElementById('loginForm').addEventListener('submit', function() {
+    const btn = document.getElementById('loginBtn');
+    btn.innerHTML = '⏳ Logging in...';
+    btn.disabled = true;
+  });
+</script>
+</body>
+</html>

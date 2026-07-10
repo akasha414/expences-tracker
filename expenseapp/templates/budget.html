@@ -1,0 +1,162 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Budgets — Expense Manager{% endblock %}
+{% block topbar_title %}💼 Budgets{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Budget Management</h2>
+    <p>Create and track your monthly budgets.</p>
+  </div>
+  <a href="{% url 'download_report' %}" class="btn btn-report">
+    📄 Download Report
+  </a>
+</div>
+
+<!-- Add Budget Form -->
+<div class="form-panel">
+  <div class="form-panel-header">
+    <span class="icon">➕</span>
+    <h3>Add New Budget</h3>
+  </div>
+  <div class="form-panel-body">
+    <form method="POST" action="{% url 'budget' %}" id="budgetForm">
+      {% csrf_token %}
+      <div class="form-row cols-3">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="title">Budget Title</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            class="form-control"
+            placeholder="e.g. Monthly Living Expenses"
+            required
+          >
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="total_amount">Total Amount ($)</label>
+          <input
+            type="number"
+            id="total_amount"
+            name="total_amount"
+            class="form-control"
+            placeholder="e.g. 500.00"
+            step="0.01"
+            min="1"
+            required
+          >
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="month">Month</label>
+          <select id="month" name="month" class="form-control" required>
+            <option value="">— Select Month —</option>
+            {% for val, label in month_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="budgetBtn">
+          💼 Add Budget
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Budget Cards -->
+{% if budget_data %}
+<div style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;">
+  <h3 style="color:#fff;font-size:1rem;font-weight:700;">
+    📋 Your Budgets
+    <span style="font-size:0.8rem;font-weight:500;color:#94a3b8;margin-left:8px;">
+      ({{ budget_data|length }} budget{{ budget_data|length|pluralize }})
+    </span>
+  </h3>
+</div>
+
+<div class="budget-grid stagger">
+  {% for item in budget_data %}
+  <div class="budget-card {% if item.exceeded %}exceeded{% endif %}">
+    <div class="budget-card-header">
+      <div>
+        <div class="budget-title">{{ item.obj.title }}</div>
+        <div class="budget-month">📅 {{ item.obj.month }}</div>
+      </div>
+      {% if item.exceeded %}
+        <span class="badge badge-danger">🚨 Exceeded</span>
+      {% elif item.percentage >= 60 %}
+        <span class="badge badge-warning">⚠️ High</span>
+      {% else %}
+        <span class="badge badge-success">✅ Healthy</span>
+      {% endif %}
+    </div>
+
+    <div class="budget-amounts">
+      <div class="amount-item">
+        <span class="amount-label">Budget</span>
+        <span class="amount-value">${{ item.obj.total_amount|floatformat:2 }}</span>
+      </div>
+      <div class="amount-item spent">
+        <span class="amount-label">Spent</span>
+        <span class="amount-value">${{ item.spent|floatformat:2 }}</span>
+      </div>
+      <div class="amount-item remaining">
+        <span class="amount-label">Left</span>
+        <span class="amount-value">
+          {% if item.exceeded %}
+            <span style="color:var(--red);">-${{ item.remaining|floatformat:2|slice:"1:" }}</span>
+          {% else %}
+            ${{ item.remaining|floatformat:2 }}
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-label">
+        <span>Spent {{ item.percentage }}%</span>
+        <span>${{ item.spent|floatformat:2 }} / ${{ item.obj.total_amount|floatformat:2 }}</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill {% if item.exceeded or item.percentage >= 90 %}red{% elif item.percentage >= 60 %}orange{% else %}green{% endif %}"
+             data-width="{% if item.percentage > 100 %}100{% else %}{{ item.percentage }}{% endif %}"
+             style="width:0%;">
+        </div>
+      </div>
+    </div>
+
+    {% if item.exceeded %}
+    <div style="margin-top:14px;padding:10px 14px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:10px;font-size:0.78rem;color:#dc2626;font-weight:600;">
+      🚨 This budget is exceeded by ${{ item.remaining|floatformat:2|slice:"1:" }}!
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <div class="empty-icon">💼</div>
+      <p>No budgets yet. Add your first budget above to get started!</p>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('budgetForm').addEventListener('submit', function() {
+    const btn = document.getElementById('budgetBtn');
+    btn.innerHTML = '⏳ Adding...';
+    btn.disabled = true;
+  });
+</script>
+{% endblock %}

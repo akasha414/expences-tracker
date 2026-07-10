@@ -1,0 +1,121 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — Expense Manager{% endblock %}
+{% block topbar_title %}📊 Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Dashboard</h2>
+    <p>Welcome back, {{ request.user.username }}! Here's your financial overview.</p>
+  </div>
+  <a href="{% url 'download_report' %}" class="btn btn-report">
+    📄 Download Report
+  </a>
+</div>
+
+<!-- Exceeded Budget Alert -->
+{% if exceeded_budgets %}
+<div class="inline-alert danger" style="margin-bottom:24px;">
+  <span style="font-size:1.2rem;">🚨</span>
+  <div>
+    <strong>Budget Alert!</strong> You have exceeded
+    {% for b in exceeded_budgets %}
+      <strong>"{{ b.title }}"</strong>{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+    budget{{ exceeded_budgets|length|pluralize }}.
+  </div>
+</div>
+{% endif %}
+
+<!-- Summary Cards -->
+<div class="summary-grid stagger">
+  <div class="summary-card blue">
+    <span class="card-icon">💼</span>
+    <div class="card-label">Total Budget</div>
+    <div class="card-value">${{ total_budget|floatformat:2 }}</div>
+  </div>
+  <div class="summary-card red">
+    <span class="card-icon">💸</span>
+    <div class="card-label">Total Expenses</div>
+    <div class="card-value">${{ total_expenses|floatformat:2 }}</div>
+  </div>
+  <div class="summary-card green">
+    <span class="card-icon">💰</span>
+    <div class="card-label">Remaining Balance</div>
+    <div class="card-value">${{ remaining_balance|floatformat:2 }}</div>
+  </div>
+</div>
+
+<!-- Overall Progress -->
+<div class="overall-progress-card">
+  <h3>Overall Spending Progress</h3>
+  <p class="sub">
+    You've spent {{ spending_percentage }}% of your total budget
+    {% if spending_percentage >= 90 %}— <strong style="color:var(--red)">Critical!</strong>
+    {% elif spending_percentage >= 60 %}— <strong style="color:var(--orange)">Moderate</strong>
+    {% else %}— <strong style="color:var(--green)">Healthy</strong>{% endif %}
+  </p>
+  <div class="progress-wrapper">
+    <div class="progress-label">
+      <span>$0</span>
+      <span>${{ total_expenses|floatformat:2 }} / ${{ total_budget|floatformat:2 }}</span>
+    </div>
+    <div class="progress-bar-bg large">
+      <div class="progress-bar-fill {% if spending_percentage >= 90 %}red{% elif spending_percentage >= 60 %}orange{% else %}green{% endif %}"
+           data-width="{{ spending_percentage }}"
+           style="width:0%;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Expenses Table -->
+<div class="table-card">
+  <div class="table-head">
+    <h3>🕒 Recent Expenses</h3>
+    <a href="{% url 'expense' %}" class="btn btn-primary btn-sm">View All</a>
+  </div>
+
+  {% if recent_expenses %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Budget</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for expense in recent_expenses %}
+      <tr>
+        <td style="color:#94a3b8;font-size:0.8rem;">{{ forloop.counter }}</td>
+        <td style="font-weight:600;">{{ expense.title }}</td>
+        <td class="amount-cell">${{ expense.amount|floatformat:2 }}</td>
+        <td>
+          <span class="category-chip">
+            {{ expense.get_category_icon }} {{ expense.get_category_display }}
+          </span>
+        </td>
+        <td style="color:#64748b;">{{ expense.date }}</td>
+        <td style="color:#7c3aed;font-weight:500;">{{ expense.budget.title }}</td>
+        <td>
+          <a href="{% url 'delete_expense' expense.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this expense?');" style="padding:4px 10px; font-size:0.75rem; border-radius:8px;">🗑️</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">💸</div>
+    <p>No expenses yet. <a href="{% url 'expense' %}" style="color:var(--purple-1);font-weight:600;">Add your first expense</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
